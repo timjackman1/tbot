@@ -1,0 +1,27 @@
+# One-click setup for Render (https://render.com).
+# In Render: New → Blueprint → pick this repo. It asks for BOT_TOKEN and ADMIN_PASSWORD.
+services:
+  - type: web
+    name: clearline
+    runtime: node
+    plan: starter            # a paid plan is needed so the database disk is kept
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/public
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: BOT_TOKEN
+        sync: false          # paste the token from @BotFather
+      - key: ADMIN_PASSWORD
+        sync: false          # choose a long password for /admin
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /var/data/clearline.db
+      - key: DEV_MODE
+        value: "0"
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1

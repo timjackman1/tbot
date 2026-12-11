@@ -65,6 +65,15 @@ Run the automated checks with `npm test`.
 
 ## Putting it live on Telegram
 
+The easiest host is [Render](https://render.com), because this repo includes a `render.yaml` that sets everything up:
+
+1. In Telegram, message **@BotFather**, send `/newbot`, and follow the steps. Copy the token it gives you.
+2. Sign up at render.com with your GitHub account. Click **New → Blueprint**, pick this repo, paste the bot token into `BOT_TOKEN`, choose an `ADMIN_PASSWORD`, and click **Apply**. After a few minutes Render shows your address, like `https://clearline-xxxx.onrender.com`.
+3. Back in @BotFather, send `/mybots`, pick your bot, then **Bot Settings → Configure Mini App → Enable**, and paste your Render address.
+4. Open `your-address/admin`, log in, and add your deposit addresses and support link under Settings.
+
+Other hosts work too:
+
 1. In Telegram, message **@BotFather**, send `/newbot`, and follow the steps. Copy the token it gives you into `BOT_TOKEN` in `.env`.
 2. Host the app somewhere with an `https://` address (for example Render, Railway, Fly.io or a small VPS). Set the same values from `.env` there, with `DEV_MODE=0`. Make sure the database file (`DB_PATH`) is on storage that survives restarts, and back it up.
 3. In @BotFather, send `/mybots`, pick your bot, then **Bot Settings → Configure Mini App** (or **Menu Button**), and paste your https address.
