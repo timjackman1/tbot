@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Admin</title>
+  <link rel="stylesheet" href="/app.css" />
+  <style>
+    .app { max-width: 1040px; padding-bottom: 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .metric { background: var(--bg); border-radius: 12px; padding: 12px; }
+    .metric .k { font-size: 11px; color: var(--grey); text-transform: uppercase; letter-spacing: .06em; }
+    .metric .v { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--grey); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; }
+    .req { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .req .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .req .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .req .btn { padding: 10px; font-size: 14px; }
+    .scroll { overflow-x: auto; }
+    .opt-row { display: grid; grid-template-columns: 90px 110px 1fr 36px; gap: 6px; margin-bottom: 6px; }
+    .opt-row button { border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; }
+    #login { max-width: 380px; margin: 12vh auto; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div id="login" class="card">
+      <h2>Admin login</h2>
+      <form id="login-form">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" />
+        <div class="error" id="login-error"></div>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+    </div>
+
+    <div id="panel" class="hidden">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">◆</span><span id="brand">Admin</span>&nbsp;<span class="muted" style="font-weight:500">admin</span></div>
+        <button class="btn btn-ghost" style="width:auto;padding:8px 14px" id="logout">Log out</button>
+      </header>
+
+      <div class="card">
+        <h2>Fund</h2>
+        <div class="metrics">
+          <div class="metric"><div class="k">Account value</div><div class="v" id="m-value">—</div></div>
+          <div class="metric"><div class="k">Unit price</div><div class="v" id="m-price">—</div></div>
+          <div class="metric"><div class="k">Units issued</div><div class="v" id="m-units">—</div></div>
+          <div class="metric"><div class="k">All-time return</div><div class="v" id="m-return">—</div></div>
+          <div class="metric"><div class="k">Last updated</div><div class="v" style="font-size:14px" id="m-updated">—</div></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Record account value</h2>
+          <p class="small muted" style="margin-top:0">Enter the <b>real</b> total value of the trading account right now (all positions and cash, in USD, after fees). Every customer's balance updates from this number.</p>
+          <form id="valuation-form">
+            <label for="val-value">Total account value (USD)</label>
+            <input id="val-value" inputmode="decimal" placeholder="e.g. 10450.25" />
+            <label for="val-note">Note (optional, internal)</label>
+            <input id="val-note" placeholder="e.g. Exchange balance screenshot 11 Dec" />
+            <div class="error" id="val-error"></div>
+            <button class="btn btn-primary" type="submit">Save valuation</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Pending deposits <span class="badge pending" id="dep-count">0</span></h2>
+          <div id="dep-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Pending withdrawals <span class="badge pending" id="wd-count">0</span></h2>
+          <div id="wd-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Customers</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>ID</th><th>Name</th><th>Telegram</th><th class="num">Balance</th><th class="num">Deposited</th><th class="num">Withdrawn</th><th class="num">P/L</th><th>Joined</th></tr></thead>
+          <tbody id="cust-body"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Ledger (latest 100)</h2>
+        <p class="small muted" style="margin-top:0">Every money event, in order. This is the record behind every balance.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>#</th><th>When</th><th>Type</th><th>Customer</th><th class="num">Amount</th><th class="num">Account value after</th><th class="num">Unit price</th><th>Note</th></tr></thead>
+          <tbody id="ledger-body"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Settings</h2>
+        <form id="settings-form">
+          <div class="grid">
+            <div>
+              <label for="s-brand">App name</label>
+              <input id="s-brand" />
+              <label for="s-support">Support link (e.g. https://t.me/yourname)</label>
+              <input id="s-support" placeholder="https://t.me/..." />
+              <label for="s-community">Community link</label>
+              <input id="s-community" placeholder="https://t.me/..." />
+              <label for="s-wdnote">Withdrawal note shown to customers</label>
+              <textarea id="s-wdnote" rows="2"></textarea>
+            </div>
+            <div>
+              <label>Deposit addresses (coin, network, your wallet address). Leave address empty to hide.</label>
+              <div id="opts"></div>
+              <button type="button" class="btn btn-ghost" style="padding:8px" id="add-opt">+ Add method</button>
+            </div>
+          </div>
+          <div class="error" id="set-error"></div>
+          <button class="btn btn-dark" type="submit" style="max-width:240px">Save settings</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>
