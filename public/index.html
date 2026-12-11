@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f7fa" />
+  <title>Clearline</title>
+  <link rel="stylesheet" href="/app.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">◆</span><span data-brand>Clearline</span></div>
+      <button class="profile-chip" data-go="profile"><span class="avatar" id="avatar">·</span><span id="chip-name">Profile</span></button>
+    </header>
+
+    <!-- ================= HOME ================= -->
+    <section data-view="home">
+      <nav class="quick">
+        <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7"/></svg>Learn</button>
+        <button data-open="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Support</button>
+        <button data-open="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 4 3 11l6 2 2 6 3-4 5 4 2-15z"/></svg>Community</button>
+        <button data-sheet="howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>How to start</button>
+      </nav>
+
+      <div class="card balance-card">
+        <div class="status-row">
+          <span class="status" style="color:#e0e7ff"><span class="dot" id="status-dot"></span><span id="status-text">Loading…</span></span>
+        </div>
+        <div class="label">Your balance</div>
+        <div class="balance" id="balance">$0.00</div>
+        <div class="balance-meta" id="valued-at">&nbsp;</div>
+        <div class="stats">
+          <div class="stat"><div class="k">Profit / loss</div><div class="v" id="pnl">$0.00</div></div>
+          <div class="stat"><div class="k">Return</div><div class="v" id="pnl-pct">0.00%</div></div>
+          <div class="stat"><div class="k">Deposited</div><div class="v" id="deposited">$0.00</div></div>
+          <div class="stat"><div class="k">Withdrawn</div><div class="v" id="withdrawn">$0.00</div></div>
+        </div>
+        <div class="notice hidden" id="pending-note" style="background:rgba(255,255,255,.1);color:#e0e7ff"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-go="wallet" data-tab="deposit">Add funds</button>
+          <button class="btn btn-light" data-go="wallet" data-tab="withdraw">Withdraw</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="perf-head">
+          <h2>Fund performance</h2>
+          <span class="tiny muted" id="perf-since"></span>
+        </div>
+        <p class="small muted" style="margin:0">Actual results of the trading account, after all gains and losses. Updated when a new valuation is recorded.</p>
+        <div id="perf-body"></div>
+        <p class="tiny muted" style="margin:10px 0 0">Past results do not predict future results. The value can go down as well as up.</p>
+      </div>
+
+      <div class="card">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>You deposit crypto.</b> Your deposit is added to one shared trading account once we confirm it on the blockchain.</li>
+          <li><b>We trade the account.</b> Gains and losses are shared fairly. Everyone's balance moves by the same percentage.</li>
+          <li><b>You see the real numbers.</b> Your balance here always reflects the account's latest recorded value. There are no fixed or promised returns.</li>
+          <li><b>You can withdraw.</b> Request a withdrawal any time and we send it to your wallet.</li>
+        </ol>
+      </div>
+
+      <div class="notice warn">
+        <span>⚠️</span>
+        <span><b>Crypto trading is risky.</b> You can lose some or all of the money you deposit. Only deposit what you can afford to lose. <a href="#" data-go="learn">Read the risks</a>.</span>
+      </div>
+    </section>
+
+    <!-- ================= WALLET ================= -->
+    <section data-view="wallet" class="hidden">
+      <div class="tabs">
+        <button data-wtab="deposit" class="active">Deposit</button>
+        <button data-wtab="withdraw">Withdraw</button>
+      </div>
+
+      <div data-wpanel="deposit">
+        <div class="card">
+          <h2>Deposit crypto</h2>
+          <div id="deposit-empty" class="empty hidden">Deposits are not open yet. Please check back soon or contact support.</div>
+          <form id="deposit-form">
+            <label for="dep-method">1. Choose coin and network</label>
+            <select id="dep-method"></select>
+            <label>2. Send to this address</label>
+            <div class="addr"><span id="dep-address">—</span><button type="button" id="copy-addr">Copy</button></div>
+            <p class="tiny muted">Only send the selected coin on the selected network. Funds sent on the wrong network may be lost.</p>
+            <label for="dep-amount">3. USD value you sent</label>
+            <input id="dep-amount" inputmode="decimal" placeholder="e.g. 250" autocomplete="off" />
+            <label for="dep-tx">4. Transaction ID (hash)</label>
+            <input id="dep-tx" placeholder="Paste from your wallet" autocomplete="off" />
+            <label class="check" style="margin-top:14px"><input type="checkbox" id="dep-risk" /> I understand trading is risky, returns are not guaranteed, and I could lose money.</label>
+            <div class="error" id="dep-error"></div>
+            <button class="btn btn-primary" type="submit">I've sent it</button>
+            <p class="tiny muted">We check every deposit by hand. Your balance updates with the amount we actually receive, usually within a few hours.</p>
+          </form>
+        </div>
+      </div>
+
+      <div data-wpanel="withdraw" class="hidden">
+        <div class="card">
+          <h2>Withdraw</h2>
+          <div class="kv"><span class="muted">Available balance</span><b id="wd-balance">$0.00</b></div>
+          <form id="withdraw-form">
+            <label for="wd-amount">Amount (USD)</label>
+            <input id="wd-amount" inputmode="decimal" placeholder="e.g. 100" autocomplete="off" />
+            <label class="check" style="margin-top:8px"><input type="checkbox" id="wd-all" /> Withdraw everything</label>
+            <label for="wd-method">Receive as</label>
+            <select id="wd-method"></select>
+            <label for="wd-address">Your wallet address</label>
+            <input id="wd-address" placeholder="Paste your address" autocomplete="off" />
+            <div class="error" id="wd-error"></div>
+            <button class="btn btn-primary" type="submit">Request withdrawal</button>
+            <p class="tiny muted" id="wd-note"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ACTIVITY ================= -->
+    <section data-view="activity" class="hidden">
+      <div class="card">
+        <h2>Activity</h2>
+        <ul class="list" id="activity-list"></ul>
+      </div>
+    </section>
+
+    <!-- ================= LEARN ================= -->
+    <section data-view="learn" class="hidden">
+      <div class="card">
+        <h2>Learn</h2>
+        <details open><summary>What is this?</summary><p>A managed crypto trading account. Customers' deposits are pooled and traded together. Your balance shows your share of the account at its latest recorded value.</p></details>
+        <details><summary>How is my balance calculated?</summary><p>The account is split into equal shares ("units"). When you deposit, you get units at the current unit price. When the account value changes, the unit price changes, and so does your balance. Everyone gains or loses the same percentage.</p></details>
+        <details><summary>Are returns guaranteed?</summary><p>No. Nobody can promise trading returns. Some weeks will be positive and some negative. Any app promising a fixed daily percentage should be treated as a warning sign.</p></details>
+        <details><summary>What are the risks?</summary><p>Crypto prices move fast and trading can lose money. Exchanges and wallets can fail or be hacked. You can lose some or all of your deposit. Only deposit money you can afford to lose.</p></details>
+        <details><summary>How long do deposits and withdrawals take?</summary><p>Deposits are added once we confirm them on the blockchain, usually within a few hours. Withdrawals are reviewed by hand and usually paid within 1 to 3 business days.</p></details>
+        <details><summary>Are there fees?</summary><p>Network fees for sending crypto are paid by the sender. Any other fees will be shown here before you deposit.</p></details>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section data-view="profile" class="hidden">
+      <div class="card">
+        <h2>Profile</h2>
+        <div class="kv"><span class="muted">Name</span><b id="p-name">—</b></div>
+        <div class="kv"><span class="muted">Telegram</span><b id="p-username">—</b></div>
+        <div class="kv"><span class="muted">Account ID</span><b id="p-id">—</b></div>
+        <div class="kv"><span class="muted">Member since</span><b id="p-joined">—</b></div>
+      </div>
+      <div class="card">
+        <h2>Your money</h2>
+        <div class="kv"><span class="muted">Balance</span><b id="p-balance">—</b></div>
+        <div class="kv"><span class="muted">Units held</span><b id="p-units">—</b></div>
+        <div class="kv"><span class="muted">Current unit price</span><b id="p-price">—</b></div>
+        <div class="kv"><span class="muted">Net deposited</span><b id="p-net">—</b></div>
+      </div>
+      <button class="btn btn-ghost" data-open="support">Contact support</button>
+    </section>
+
+    <p class="footer-note">Balances are based on the trading account's latest recorded value. Not a bank account. Not insured. Capital at risk.</p>
+  </main>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button data-go="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M16 13h2"/><path d="M3 9h18"/></svg>Wallet</button>
+      <button data-go="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg>Activity</button>
+      <button data-go="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
+      <button data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/></svg>Learn</button>
+      <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</button>
+    </div>
+  </nav>
+
+  <div class="sheet-bg" id="sheet-howto">
+    <div class="sheet">
+      <h2>How to start</h2>
+      <ol class="steps">
+        <li><b>Read the risks</b> in Learn. Trading can lose money.</li>
+        <li><b>Open Wallet → Deposit</b> and pick a coin and network.</li>
+        <li><b>Send crypto</b> from your own wallet or exchange to the address shown.</li>
+        <li><b>Paste the transaction ID</b> and tap "I've sent it".</li>
+        <li><b>Wait for confirmation.</b> Your balance appears once we receive it.</li>
+      </ol>
+      <button class="btn btn-primary" data-go="wallet" data-tab="deposit">Go to deposit</button>
+      <button class="btn btn-ghost" style="margin-top:8px" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
